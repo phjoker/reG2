@@ -138,8 +138,18 @@ void ScriptThread::MissionFailOnDeathOrArrest()
         {
             return;
         }
-
+#if defined(GTA2_PORT)
+        // Port: a launched job is failed by its own thread, from its main GOSUB as the original's depth 2 assumes. The
+        // first thread updated (a newer one: a frenzy's, a mod's) would take the failure, and the job would go on.
+        const u8 depth = PortRetry::JobFailDepth(this);
+        if (!depth)
+        {
+            return;
+        }
+        mGosubStack->FreeToDepth(depth);
+#else
         mGosubStack->PopToDepth(2);
+#endif
         Handle_RETURN();
 
         s32 msg_offset;
@@ -3313,6 +3323,12 @@ void ScriptThread::IsOnScreen()
                 FatalError(Gta2Error::LineAccessingCraneThatHasntBeenCreated, "C:\\Splitting\\Gta2\\Source\\miss2.cpp", 0x1399, static_cast<u16>(gBasePtr->mCmdThis));
             }
 
+#if defined(GTA2_PORT)
+            // Port: a crane is seen by its base, the area it picks cars up from: its rotor can be off screen while it
+            // takes a car, and Sink or Swim then never sees the car sink (reG2 issue 155). A replay keeps the rotor.
+            onScreen = gGame_0x40->IsSpriteInAnyPlayerView(PortReplaying() ? pPointer->mCrane->GetRotorSprite() : pPointer->mCrane->mCraneBaseObj->mSprite,
+                                                           gBasePtr->mType == SCRCMD_IS_ITEM_ONSCREEN ? 1 : 0);
+#else
             if (gBasePtr->mType == SCRCMD_IS_ITEM_ONSCREEN)
             {
                 Sprite* pSprite = pPointer->mCrane->GetRotorSprite();
@@ -3323,6 +3339,7 @@ void ScriptThread::IsOnScreen()
                 Sprite* pSprite = pPointer->mCrane->GetRotorSprite();
                 onScreen = gGame_0x40->IsSpriteInAnyPlayerView(pSprite, 0);
             }
+#endif
 
             break;
         default:
@@ -6819,10 +6836,10 @@ void ScriptThread::Handle_DO_BASIC_KF()
                 gRoot_sound.PlayVoice(voice_line::frenzyfail_18);
 #if defined(GTA2_PORT)
                 // Port: FRENZY RESPAWN, a failed frenzy comes back on the map, as a failed job's phone stays. Its thread
-                // ends as at its RETURN, before Downtown's tank frenzies lock their tank.
+                // returns at once, before Downtown's tank frenzies lock their tank; a GOSUB's caller goes on, as at a RETURN.
                 if (PortRetry::FrenzyFailed(gBasePtr->mCmdThis))
                 {
-                    ScriptThread::EndCmd();
+                    ScriptThread::Handle_RETURN();
                     return;
                 }
 #endif
@@ -6930,6 +6947,12 @@ void ScriptThread::PreExecOpCode()
         SCR_CMD_HEADER* pCmd = gScriptManager->GetBasePointer(mNextCmd);
         gBasePtr = static_cast<SCR_POINTER*>(pCmd);
 #if defined(GTA2_PORT)
+        // Port: the thread ended inside an EXEC block (or is at a line its script lacks): nothing runs, the block stops.
+        if (!pCmd)
+        {
+            mExecFlag = 0;
+            return;
+        }
         // Port: a network client steps over what the server's script makes or changes for everyone (port/net)
         if (gPortScriptCommandRuns && !gPortScriptCommandRuns(pCmd->mType))
         {
@@ -7687,6 +7710,16 @@ bool ScriptThread::PoolUpdate()
 
     ScriptThread::MissionFailOnDeathOrArrest();
 
+#if defined(GTA2_PORT)
+    // Port: a thread with no line to run (ended by the failure above, or at a line its script lacks) ends as at
+    // LEVELEND instead of reading a NULL command.
+    if (!pCmd || !gScriptManager->GetBasePointer(mNextCmd))
+    {
+        mExecFlag = 0;
+        return true;
+    }
+#endif
+
     if (pCmd->mType == SCRCMD_START_EXEC)
     {
         do
@@ -7703,6 +7736,12 @@ bool ScriptThread::PoolUpdate()
             while (true) // execute commands in the same frame
             {
                 SCR_CMD_HEADER* pCurrentCmd = gScriptManager->GetBasePointer(mNextCmd);
+#if defined(GTA2_PORT)
+                if (!pCurrentCmd)
+                {
+                    break; // a line its script lacks: PoolUpdate ends the thread next
+                }
+#endif
                 ScriptThread::PreExecOpCode();
 
                 //  If the script has reached a command out of the WHILE_EXEC block, or if it reaches LEVELEND
@@ -7740,6 +7779,11 @@ void ScriptThread::InitThread(char_type flags, u16 start_cmd)
     mExecFlag = 0;
     mCondResult = false;
     mStopped = 0;
+#if defined(GTA2_PORT)
+    // Port: a pool slot keeps the GOSUB frames of a thread that ended inside a GOSUB; the new thread's RETURN would go
+    // back to that thread's line.
+    mGosubStack->FreeToDepth(0);
+#endif
 }
 
 MATCH_FUNC(0x511960)

@@ -35,7 +35,7 @@ stays optional, so you choose your own balance between 1999 and today.
 
 - **Faithful first.** CLASSIC is the 1999 game, exactly as it played.
 - **Modern comfort.** Autosave, job retry and frenzy respawn spare you long replays.
-- **Menus.** Every menu works with mouse, keyboard, gamepad or touch, in your copy's language.
+- **Menus.** Every menu works with mouse, keyboard, gamepad or touch.
 - **Sturdier than the original.** Crashes of the original are fixed, including some the community found.
 - **Modern multiplayer.** A new netcode replaces the original's outdated DirectPlay game: players just join,
   with no ports to open, and the game stays responsive even with lag.
@@ -45,9 +45,9 @@ stays optional, so you choose your own balance between 1999 and today.
 | System | Download |
 |---|---|
 | <img src="docs/images/icons/windows.svg" width="18" height="18" alt=""> Windows 10 or later | [reG2-windows-x64.zip](https://github.com/reG2-project/reG2/releases/latest/download/reG2-windows-x64.zip) |
-| <img src="https://cdn.simpleicons.org/linux/8b949e" width="18" height="18" alt=""> Linux | [reG2-linux-x86_64.AppImage](https://github.com/reG2-project/reG2/releases/latest/download/reG2-linux-x86_64.AppImage), or [Flatpak](https://github.com/reG2-project/reG2/releases/latest/download/reG2-linux-x86_64.flatpak), or [tar.gz](https://github.com/reG2-project/reG2/releases/latest/download/reG2-linux-x86_64.tar.gz) |
+| <img src="https://cdn.simpleicons.org/linux/8b949e" width="18" height="18" alt=""> Linux | [reG2-linux-x86_64.AppImage](https://github.com/reG2-project/reG2/releases/latest/download/reG2-linux-x86_64.AppImage), or [Flatpak](https://github.com/reG2-project/reG2/releases/latest/download/reG2-linux-x86_64.flatpak), or [tar.gz](https://github.com/reG2-project/reG2/releases/latest/download/reG2-linux-x86_64.tar.gz); 64-bit ARM: [reG2-linux-aarch64.tar.gz](https://github.com/reG2-project/reG2/releases/latest/download/reG2-linux-aarch64.tar.gz) |
 | <img src="https://cdn.simpleicons.org/apple/8b949e" width="18" height="18" alt=""> macOS 11 or later (Apple Silicon and Intel) | [reG2-macos-universal.zip](https://github.com/reG2-project/reG2/releases/latest/download/reG2-macos-universal.zip) |
-| <img src="https://cdn.simpleicons.org/android/8b949e" width="18" height="18" alt=""> Android 8.0 or later (arm64) | [reG2-android-arm64-v8a.apk](https://github.com/reG2-project/reG2/releases/latest/download/reG2-android-arm64-v8a.apk), or <a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22io.github.reG2_project.reG2%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2FreG2-project%2FreG2%22%2C%22author%22%3A%22reG2-project%22%2C%22name%22%3A%22reG2%22%7D"><img src="docs/images/icons/obtainium_badge.png" height="40" alt="Get it on Obtainium" align="middle"></a> |
+| <img src="https://cdn.simpleicons.org/android/8b949e" width="18" height="18" alt=""> Android 8.0 or later (ARM, 32 or 64-bit) | [reG2-android-universal.apk](https://github.com/reG2-project/reG2/releases/latest/download/reG2-android-universal.apk), or <a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22io.github.reG2_project.reG2%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2FreG2-project%2FreG2%22%2C%22author%22%3A%22reG2-project%22%2C%22name%22%3A%22reG2%22%7D"><img src="docs/images/icons/obtainium_badge.png" height="40" alt="Get it on Obtainium" align="middle"></a> |
 | Web browser | [Play in your browser](https://reg2-project.github.io/reG2/play/) with your own GTA2 folder |
 | <img src="docs/images/icons/3ds.svg" width="18" height="18" alt=""> Nintendo 3DS (homebrew) | [reG2 3DS](https://github.com/reG2-project/reG2-3DS), its own repository |
 
@@ -57,7 +57,7 @@ All releases are on the [releases page](https://github.com/reG2-project/reG2/rel
 
 - **Windows:** unzip anywhere and run `reg2.exe`.
 - **Linux:** the AppImage is the simplest: make it executable and run it. For the Flatpak,
-  `flatpak install --user reG2-linux-x86_64.flatpak` (needs Flathub set up). The tarball runs with `./reg2`.
+  `flatpak install --user reG2-linux-x86_64.flatpak` (needs Flathub set up). The tarball runs with `./reg2`. On 64-bit ARM (a Raspberry Pi 4 or 5, Asahi Linux), take the aarch64 tarball.
   Nothing else to install: reG2 brings its own libraries and only uses the graphics, display and sound
   libraries every Linux desktop already has.
 - **macOS:** the app isn't signed by Apple, so the first time, right-click it and choose Open.
@@ -66,6 +66,15 @@ All releases are on the [releases page](https://github.com/reG2-project/reG2/rel
 
 On first start reG2 asks for the game files: it can copy an existing GTA2 install, or install from the
 free Rockstar Classics installer or the CD. Saves and settings go in your user folder: see [Where files go](#where-files-go).
+
+### Community ports
+
+Other people have taken reG2 to more systems. These ports are unofficial: they live in their own repositories,
+so report their bugs there.
+
+| System | Port |
+|---|---|
+| <img src="docs/images/icons/xbox.svg" width="18" height="18" alt=""> Original Xbox (homebrew) | [reG2 for the original Xbox](https://github.com/MrMilenko/reG2) by MrMilenko |
 
 ## Classic or enhanced
 
@@ -135,6 +144,8 @@ them, and the streets you have yet to visit stay dark. Zoom in, look around and 
 the police with their own lines. Keep at it and they lose patience: a passer-by runs off at the third, cops and gang members
 come to punch you at the fifth (a cop's punch means BUSTED), and an armed gang member pulls his gun at the eighth.
 Single player only.
+**More languages.** On top of GTA2's English, French, German, Italian, Spanish and Japanese, reG2 is translated
+into Polish, Portuguese (Brazil and Portugal), Dutch, Russian, Ukrainian and Turkish.
 
 **And also** 3D sound, camera zoom, HUD scale, a frame rate counter. The new menus follow the game's language, as far as your
 copy of the game has it.

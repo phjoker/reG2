@@ -79,6 +79,12 @@
 #include "../port/src/heat_haze.hpp"
 // Port: TWIN STICK split frames freed with the game's palettes (FreeSplits).
 #include "../port/src/twin_stick.hpp"
+// Port: the effects' state dropped with the game (EndGame).
+#include "../port/src/game_effects.hpp"
+#endif
+#if defined(GTA2_PORT_SDL)
+// Port: a texture converted at the next scene (port/renderer/gbh_api.cpp).
+void port_PreloadTexture(STexture* pTexture);
 #endif
 
 // A service only the server runs draws its own random numbers in a network game (port/src/rand/owner.hpp)
@@ -180,6 +186,16 @@ void Game::LoadGameFiles()
     gObjectDefinitions->InitDefinitions();
 
     gTextureCache_15D8->LoadStyleTextures();
+#if defined(GTA2_PORT_SDL)
+    // Port: the effects' frames (explosions, fire, smoke, sparks, blood) converted now rather than on their first
+    // draw, in the middle of the action.
+    const ObjectDefinition* pEffects = gObjectDefinitions->GetObjectDefinition(objects::object_112);
+    for (s32 i = 0; i < pEffects->mNumFrames; i++)
+    {
+        port_PreloadTexture(gTextureCache_15D8->GetSpriteTexture(sprite_types_enum::code_obj2_8, pEffects->mBaseSpriteIdx + i,
+                                                                 palette_types_enum::sprites_2, 0));
+    }
+#endif
 
     gGameSession.clear_secret_tokens_collected();
 
@@ -803,6 +819,17 @@ bool Game::IsSpriteInBoundsOrFollowedByAnyPlayer(Sprite* pSprite, Fix16 margin) 
 MATCH_FUNC(0x4B9890)
 bool Game::IsSpriteInAnyPlayerView(Sprite* pSprite, s32 wide_view) const
 {
+#if defined(GTA2_PORT)
+    // Port: tells Camera::IsSpriteInView the test is a script's (the wider rule), one exit to clear it again
+    gPortScriptView = true;
+    bool inView = false;
+    for (u8 i = 0; i < mNumPlayers && !inView; i++)
+    {
+        inView = IsSpriteInPlayerView(pSprite, i, wide_view);
+    }
+    gPortScriptView = false;
+    return inView;
+#else
     for (u8 i = 0; i < mNumPlayers; i++)
     {
         if (IsSpriteInPlayerView(pSprite, i, wide_view))
@@ -811,6 +838,7 @@ bool Game::IsSpriteInAnyPlayerView(Sprite* pSprite, s32 wide_view) const
         }
     }
     return false;
+#endif
 }
 
 MATCH_FUNC(0x4B98E0)
@@ -1297,7 +1325,12 @@ Game::Game(u8 max_players, s8 player_idx)
         FatalError(Gta2Error::OutOfMemoryNewOperator, "C:\\Splitting\\Gta2\\Source\\game.cpp", 1903);
     }
 
+#if defined(GTA2_PORT)
+    // Port: the pool made whatever the setting, which the options menu turns on during a game.
+    if (true)
+#else
     if (!bExplodingScoresOff)
+#endif
     {
         gExplodingScorePool = new ExplodingScorePool(); // ctor call
         if (!gExplodingScorePool)
@@ -1367,6 +1400,8 @@ Game::~Game()
     // the next game's first logic step, before Game::Draw sets it again.
     gViewCamera = NULL;
     PortTwinStick::FreeSplits();
+    // The port's effects hold the game's sprites and cars, freed below.
+    PortEffects::EndGame();
 #endif
 
     GTA2_DELETE_AND_NULL(gpRng);
@@ -1425,10 +1460,14 @@ Game::~Game()
     GTA2_DELETE_AND_NULL(gGarage_48);
     GTA2_DELETE_AND_NULL(gCarChaseTaskTable);
 
+#if defined(GTA2_PORT)
+    GTA2_DELETE_AND_NULL(gExplodingScorePool);
+#else
     if (!bExplodingScoresOff)
     {
         GTA2_DELETE_AND_NULL(gExplodingScorePool);
     }
+#endif
 
     GTA2_DELETE_AND_NULL(gCrimeReportQueue);
     GTA2_DELETE_AND_NULL(gFirefighterPool_54);
